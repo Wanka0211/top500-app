@@ -1,0 +1,12 @@
+<h1 class="h3">Country trends</h1>
+<form class="row g-3 mb-3" hx-get="/trends/result" hx-target="#result" hx-trigger="load, change">
+    <div class="col-sm-6 col-lg-4">
+        <label class="form-label" for="country">Country</label>
+        <select class="form-select" id="country" name="country">
+            {{#countries}}
+            <option value="{{country_id}}"{{#if selected}} selected{{/if}}>{{name}}</option>
+            {{/countries}}
+        </select>
+    </div>
+</form>
+<div id="result" aria-live="polite"></div>

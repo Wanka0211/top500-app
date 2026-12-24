@@ -1,0 +1,19 @@
+{{> charts}}
+<div class="table-responsive">
+<table class="table table-sm table-bordered w-auto">
+    <thead>
+        <tr><th>List</th><th class="text-end">Computers</th><th class="text-end">Best rank</th><th class="text-end">Total Rmax (PFlop/s)</th><th class="text-end">World rank by total Rmax</th></tr>
+    </thead>
+    <tbody>
+        {{#data}}
+        <tr>
+            <td class="text-nowrap">{{listname}}</td>
+            <td class="text-end">{{total}}</td>
+            <td class="text-end">{{#if best_rank}}{{best_rank}}{{else}}–{{/if}}</td>
+            <td class="text-end">{{rmaxText}}</td>
+            <td class="text-end">{{#if world_rank}}{{world_rank}}{{else}}–{{/if}}</td>
+        </tr>
+        {{/data}}
+    </tbody>
+</table>
+</div>

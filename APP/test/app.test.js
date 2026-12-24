@@ -173,6 +173,27 @@ test("extra feature: computers that joined or left since the previous list", asy
     }
 });
 
+test("extra feature: one country across the lists", async () => {
+    const page = (await get("/trends")).html;
+    const id = (name) => page.match(new RegExp(`<option value="(\\d+)"[^>]*>${name}<`))[1];
+    assert.match(page, /selected>Taiwan</);
+    const taiwan = await get(`/trends/result?country=${id("Taiwan")}`);
+    assert.equal(taiwan.rows.length, 18);
+    assert.deepEqual(taiwan.rows[0], ["November 2026", "11", "36", "213.78", "14"]);
+    assert.deepEqual(taiwan.rows[4], ["November 2024", "7", "31", "103.54", "11"]);
+    assert.deepEqual(taiwan.rows.at(-1), ["June 2018", "1", "148", "1.33", "22"]);
+    assert.equal(taiwan.html.match(/<svg/g).length, 2);
+    assert.doesNotMatch(taiwan.html, /NaN|undefined/);
+    assert.deepEqual((await get(`/trends/result?country=${id("United States")}`)).rows[0], ["November 2026", "163", "2", "7,400.09", "1"]);
+    // 沒有電腦上榜的榜單顯示 0 台 / Lists without any computers show 0
+    const newZealand = (await get(`/trends/result?country=${id("New Zealand")}`)).rows;
+    assert.deepEqual(newZealand[0], ["November 2026", "0", "–", "0.00", "–"]);
+    assert.deepEqual(newZealand.at(-1), ["June 2018", "1", "321", "0.91", "27"]);
+    for (const country of ["0", "abc", ""]) {
+        assert.match((await get(`/trends/result?country=${country}`)).html, /No data found/, country);
+    }
+});
+
 test("line chart breaks at missing lists", () => {
     const { lineChart, niceMax } = require("../chart");
     const points = [0, 1, 3].map((index) => ({ index, value: 1, label: "" }));
