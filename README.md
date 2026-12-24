@@ -451,6 +451,12 @@ DROP TABLE original;
 | 4. Total cores by segment for a country and list / 國家在某榜單各 Segment 的核心總數 | `/cores` | [`cores.js`](APP/routes/cores.js) |
 | 5. Computers within a rank range / 名次範圍內的電腦 | `/ranks` | [`ranks.js`](APP/routes/ranks.js) |
 | Extra: search for a computer and follow its rank and performance over time / 自選：搜尋電腦並查看歷年名次與效能 | `/systems` | [`systems.js`](APP/routes/systems.js) |
+| Extra: enter an Rmax and see its rank on every list / 自選：輸入 Rmax，查看在各期榜單的名次 | `/compete` | [`compete.js`](APP/routes/compete.js) |
+| Extra: computers that joined or left since the previous list / 自選：和前一期相比，進榜與掉榜的電腦 | `/changes` | [`changes.js`](APP/routes/changes.js) |
+
+The homepage ([`home.js`](APP/routes/home.js)) shows the top 10 of the newest list. The `/changes` page matches computers by `SystemID`, so a computer that was registered again counts as both left and joined.
+
+首頁（[`home.js`](APP/routes/home.js)）顯示最新一期的前 10 名。`/changes` 以 `SystemID` 判斷是否為同一台電腦，重新登錄的電腦會同時算成掉榜與進榜。
 
 [`index.hbs`](APP/views/index.hbs) is the frame of every page. The navigation bar uses `hx-boost` to update only `#main`. When a page is opened or reloaded directly, `app.js` returns the frame, and HTMX then loads the content from the same URL. Rmax and Rpeak are converted from GFlop/s to PFlop/s for display.
 
