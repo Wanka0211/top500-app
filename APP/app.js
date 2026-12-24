@@ -21,16 +21,18 @@ app.use(express.static('node_modules/bootstrap/dist/css'));
 app.use(express.static('node_modules/bootstrap/dist/js'));
 app.use(express.static('node_modules/bootstrap-icons/font'));
 
-// 連線到資料庫，失敗就結束程式 / Connect to the database, and stop the program if it fails
+// 用 connection pool 管理連線，斷線後會自動重新連線；啟動時先測試一次，失敗就結束程式
+// Manage connections with a pool, which reconnects after a lost connection; test it once at startup and stop if it fails
 const configs = require('./config');
-const connection = db.createConnection(configs.db);
-connection.connect( (err) => {
+const connection = db.createPool(configs.db);
+connection.getConnection( (err, first) => {
     if(err) {
         console.log("Error connecting to database: ", err);
         process.exit(1);
     }
     else {
         console.log("Connected to database");
+        first.release();
     }
 });
 
