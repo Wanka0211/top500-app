@@ -54,3 +54,13 @@ test("requirement 1: ordered sum of Rmax by segment and list", async () => {
     assert.deepEqual(overall, [...overall].sort((a, b) => b - a));
     assert.match((await get("/rmax/result?list=999")).html, /No data found/);
 });
+
+test("requirement 2: number of supercomputers by segment", async () => {
+    assert.deepEqual((await get("/segments/result?list=43")).rows.map((r) => r.slice(0, 2)), [
+        ["Research", "150"], ["Industry", "146"], ["Academic", "140"],
+        ["Government", "29"], ["Vendor", "22"], ["Others", "13"],
+    ]);
+    // 2018 年的榜單原本使用數字代碼 / The 2018 lists used numeric codes in the source
+    assert.deepEqual((await get("/segments/result?list=60")).rows[0].slice(0, 2), ["Industry", "284"]);
+    assert.match((await get("/segments/result?list=abc")).html, /No data found/);
+});
