@@ -4,6 +4,18 @@
 
 Software Engineering final exam project: normalize the TOP500 data (18 lists, 2018–2026) into a database and query it through a three-tier web application.
 
+## Quick start / 快速啟動
+
+```sh
+git clone <this repository URL> top500-app
+cd top500-app
+docker compose up
+```
+
+Then open <http://localhost:20250>. The first start takes longer because it builds the image and runs the ETL.
+
+接著開啟 <http://localhost:20250>。第一次啟動會建置映像檔並執行 ETL，需要較久的時間。
+
 ## Tech stack / 使用技術
 
 HTML + CSS (Bootstrap 5) + HTMX 4, Express 5 (Node.js) with Handlebars, MySQL, Docker Compose
@@ -14,7 +26,7 @@ HTML + CSS (Bootstrap 5) + HTMX 4, Express 5 (Node.js) with Handlebars, MySQL, D
 - [x] Task 2: Database design & normalization / 資料庫設計與正規化
 - [x] Task 3: ETL using SQL / 以 SQL 進行 ETL
 - [x] Task 4: Three-tier web application / 三層式網頁應用程式
-- [ ] Task 5: Deployment with Docker Compose / 以 Docker Compose 部署
+- [x] Task 5: Deployment with Docker Compose / 以 Docker Compose 部署
 
 ## Task 2: Database design / 資料庫設計
 
@@ -132,12 +144,9 @@ The source file is [`data/data.tsv`](data/data.tsv). The scripts run in this ord
 
 原始資料是 [`data/data.tsv`](data/data.tsv)，以下腳本在 `mysql:latest` 依序執行：
 
-1. [`DBMS/01_schema.sql`](DBMS/01_schema.sql) creates the tables / 建立資料表
-2. [`DBMS/02_etl.sql`](DBMS/02_etl.sql) loads the TSV unchanged, cleans it, fills the tables, and checks the result / 原樣匯入 TSV、清理、拆表並檢查結果
-
-`LOAD DATA INFILE` reads `/var/lib/mysql-files/data.tsv` on the database server, so the TSV must be copied there first.
-
-`LOAD DATA INFILE` 讀取的是資料庫主機上的 `/var/lib/mysql-files/data.tsv`，執行前須先把 TSV 複製到該位置。
+1. [`DBMS/00_copy_data.sh`](DBMS/00_copy_data.sh) copies the TSV into the folder that MySQL can read / 把 TSV 複製到 MySQL 可讀取的資料夾
+2. [`DBMS/01_schema.sql`](DBMS/01_schema.sql) creates the tables / 建立資料表
+3. [`DBMS/02_etl.sql`](DBMS/02_etl.sql) loads the TSV unchanged, cleans it, fills the tables, and checks the result / 原樣匯入 TSV、清理、拆表並檢查結果
 
 ### Create tables / 建立資料表
 
@@ -455,10 +464,35 @@ DROP TABLE original;
 
 ### Tests / 測試
 
-The tests use `node:test` to call the pages over HTTP and compare them with values computed separately from `data.tsv`. Run them in the web container, which can reach the database as `mysql`:
+The tests use `node:test` to call the pages over HTTP and compare them with values computed separately from `data.tsv`. Run them while the application is running:
 
-測試使用 `node:test`，透過 HTTP 呼叫各頁面，並與另外由 `data.tsv` 算出的數值比對。請在 web 容器內執行，容器內可用 `mysql` 這個名稱連到資料庫：
+測試使用 `node:test`，透過 HTTP 呼叫各頁面，並與另外由 `data.tsv` 算出的數值比對。請在應用程式執行時使用以下指令：
 
 ```sh
-npm test
+docker compose exec web npm test
 ```
+
+## Task 5: Deployment with Docker Compose / 以 Docker Compose 部署
+
+[`compose.yaml`](compose.yaml) starts two containers on a private network:
+
+[`compose.yaml`](compose.yaml) 會在私有網路中啟動兩個容器：
+
+| Service | Purpose / 用途 |
+|---|---|
+| `mysql` | Creates the tables and runs the ETL on the first start, and keeps the data in a volume. It is not exposed to the host. / 第一次啟動時建表並執行 ETL，資料存在 volume，不對外開放 |
+| `web` | Runs the application built from the [`Dockerfile`](Dockerfile), after MySQL is healthy. / MySQL 準備好後，執行由 `Dockerfile` 建置的應用程式 |
+
+The default passwords are for demonstration only. To use your own, create a `.env` file before the first start. Git ignores this file.
+
+預設密碼僅供示範。若要自訂，請在第一次啟動前建立 `.env` 檔，Git 會忽略這個檔案。
+
+```sh
+MYSQL_ROOT_PASSWORD=your-root-password
+MYSQL_USER=your-user
+MYSQL_PASSWORD=your-password
+```
+
+To stop the application, run `docker compose down`. Add `-v` to also delete the database, so that the next start runs the ETL again.
+
+執行 `docker compose down` 可停止應用程式；加上 `-v` 會一併刪除資料庫，下次啟動時重新執行 ETL。
