@@ -1,0 +1,14 @@
+{{#if data}}
+<table class="table table-striped table-hover">
+    <thead>
+        <tr><th>Country</th><th>Continent</th></tr>
+    </thead>
+    <tbody>
+        {{#data}}
+        <tr><td>{{country}}</td><td>{{continent}}</td></tr>
+        {{/data}}
+    </tbody>
+</table>
+{{else}}
+<p class="alert alert-info">No data found for this selection.</p>
+{{/if}}

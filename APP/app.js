@@ -61,6 +61,9 @@ app.use('/rmax', rmax);
 const segments = require('./routes/segments');
 segments.connection = connection;
 app.use('/segments', segments);
+const countries = require('./routes/countries');
+countries.connection = connection;
+app.use('/countries', countries);
 
 // 找不到頁面 / Page not found
 app.use((req, res) => {

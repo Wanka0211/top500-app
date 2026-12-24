@@ -64,3 +64,14 @@ test("requirement 2: number of supercomputers by segment", async () => {
     assert.deepEqual((await get("/segments/result?list=60")).rows[0].slice(0, 2), ["Industry", "284"]);
     assert.match((await get("/segments/result?list=abc")).html, /No data found/);
 });
+
+test("requirement 3: countries in a region", async () => {
+    const ids = [...(await get("/countries")).html.matchAll(/<option value="(\d+)"/g)].map((m) => m[1]);
+    const results = await Promise.all(ids.map((id) => get(`/countries/result?region=${id}`)));
+    assert.deepEqual(results[0].rows, [["Australia", "Oceania"], ["New Zealand", "Oceania"]]);
+    const names = results.flatMap((r) => r.rows.map((row) => row[0]));
+    assert.equal(ids.length, 7);
+    assert.equal(names.length, 49);
+    assert.equal(new Set(names).size, 49);
+    assert.match((await get("/countries/result")).html, /No data found/);
+});
