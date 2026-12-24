@@ -51,3 +51,13 @@ test('requirement 1: total Rmax by segment and list', async () => {
   assert.equal((await get('/rmax?order=1;DROP')).status, 400);
   assert.equal((await get('/rmax?list=43&list=44')).status, 400);
 });
+
+test('requirement 2: number of computers by segment', async () => {
+  assert.deepEqual((await get('/segments?list=43')).rows.map((r) => r.slice(0, 2)), [
+    ['Research', '150'], ['Industry', '146'], ['Academic', '140'],
+    ['Government', '29'], ['Vendor', '22'], ['Others', '13'],
+  ]);
+  // 2018 年的榜單原本使用數字代碼 / The 2018 lists used numeric codes in the source
+  assert.deepEqual((await get('/segments?list=60')).rows[0].slice(0, 2), ['Industry', '284']);
+  assert.equal((await get('/segments?list=abc')).status, 400);
+});

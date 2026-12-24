@@ -6,4 +6,10 @@ module.exports = [
     description: 'Compare the total Rmax of each segment, in one list or across all lists.',
     router: require('./routes/rmax'),
   },
+  {
+    path: '/segments',
+    title: 'Computers by segment',
+    description: 'Choose a list and count the supercomputers in each segment.',
+    router: require('./routes/segments'),
+  },
 ];

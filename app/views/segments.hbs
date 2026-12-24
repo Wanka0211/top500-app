@@ -1,0 +1,7 @@
+<h1>{{title}}</h1>
+<p class="lead">Choose a list to see how many supercomputers each segment uses.</p>
+<form action="/segments" hx-get="/segments" hx-target="#results" hx-trigger="change, submit" hx-push-url="true" hx-sync="this:replace">
+  <label>List <select name="list">{{> options options=lists}}</select></label>
+  <button>Show</button>
+</form>
+<section id="results" aria-live="polite">{{> segments}}</section>
