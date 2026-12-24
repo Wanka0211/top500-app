@@ -61,3 +61,14 @@ test('requirement 2: number of computers by segment', async () => {
   assert.deepEqual((await get('/segments?list=60')).rows[0].slice(0, 2), ['Industry', '284']);
   assert.equal((await get('/segments?list=abc')).status, 400);
 });
+
+test('requirement 3: countries in a region', async () => {
+  assert.deepEqual((await get('/countries')).rows, [['Australia', 'Oceania'], ['New Zealand', 'Oceania']]);
+  const { html } = await get('/countries', false);
+  const ids = [...html.matchAll(/<option value="(\d+)"/g)].map((m) => m[1]);
+  const names = (await Promise.all(ids.map((id) => get(`/countries?region=${id}`)))).flatMap((r) => r.rows.map((row) => row[0]));
+  assert.equal(ids.length, 7);
+  assert.equal(new Set(names).size, 49);
+  assert.equal(names.length, 49);
+  assert.equal((await get('/countries?region=99')).status, 400);
+});

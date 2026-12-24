@@ -12,4 +12,10 @@ module.exports = [
     description: 'Choose a list and count the supercomputers in each segment.',
     router: require('./routes/segments'),
   },
+  {
+    path: '/countries',
+    title: 'Countries by region',
+    description: 'Choose a region and list its countries.',
+    router: require('./routes/countries'),
+  },
 ];
