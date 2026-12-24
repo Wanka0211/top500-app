@@ -30,4 +30,10 @@ module.exports = [
     description: 'Choose a list and find the computers within a rank range.',
     router: require('./routes/ranks'),
   },
+  {
+    path: '/systems',
+    title: 'Computer history',
+    description: 'Search for a computer and follow its rank and performance over time.',
+    router: require('./routes/systems'),
+  },
 ];

@@ -63,6 +63,18 @@ td small { display: block; color: var(--muted); font-size: .8125rem; }
 .message { margin: 0; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .message.error { border-color: var(--error); color: var(--error); }
 
+/* 折線圖 / Line charts */
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; margin-bottom: 20px; }
+figure { margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+figcaption { margin-bottom: 8px; font-weight: 600; }
+svg { display: block; width: 100%; height: auto; }
+svg text { fill: var(--muted); font-size: 13px; }
+.grid { stroke: var(--line); }
+.line { fill: none; stroke: var(--bar); stroke-width: 2; stroke-linejoin: round; }
+.dot { fill: var(--bar); stroke: var(--surface); stroke-width: 2; }
+.hit { fill: transparent; }
+.point:hover .dot { r: 6px; }
+
 /* 手機版 / Small screens */
 @media (max-width: 640px) {
   main.wrap { padding-top: 24px; }

@@ -100,3 +100,30 @@ test('requirement 5: computers within a rank range', async () => {
     assert.equal((await get(`/ranks?${range}`)).status, 400, range);
   }
 });
+
+test('extra feature: computer search and history', async () => {
+  const { html, rows } = await get('/systems/179397', false);
+  assert.equal(rows.length, 13);
+  assert.deepEqual(rows[0].slice(0, 4), ['June 2024', '9', '148.60', '2,414,592']);
+  assert.deepEqual(rows.at(-1).slice(0, 4), ['June 2018', '1', '122.30', '2,282,544']);
+  assert.equal(html.match(/<svg/g).length, 2);
+  assert.doesNotMatch(html, /NaN|undefined/);
+
+  assert.equal((await get('/systems')).rows.length, 50);
+  assert.ok((await get('/systems?q=taiwan')).rows.every((r) => r.join(' ').toLowerCase().includes('taiwan')));
+  // 萬用字元、SQL 與 HTML 都只當成文字 / Wildcards, SQL, and HTML are treated as plain text
+  for (const q of ["' OR '1'='1", '%25%25%25', '<script>alert(1)</script>']) {
+    const page = await get(`/systems?q=${q}`, false);
+    assert.match(page.html, /No computers match/, q);
+    assert.doesNotMatch(page.html, /<script>alert/);
+  }
+  assert.equal((await get('/systems/1', false)).status, 404);
+  assert.equal((await get('/systems/abc', false)).status, 400);
+});
+
+test('line chart breaks at missing lists', () => {
+  const { lineChart, niceMax } = require('../lib/chart');
+  const chart = lineChart([0, 1, 3].map((index) => ({ index, value: 1, label: '' })), { names: ['a', 'b', 'c', 'd'], ticks: [0, 1] });
+  assert.equal(chart.path.replace(/[^ML]/g, ''), 'MLM');
+  assert.deepEqual([0.7, 1, 148.6, 500, 501].map(niceMax), [1, 1, 200, 500, 1000]);
+});

@@ -4,7 +4,7 @@
   <thead><tr><th scope="col" class="num">Rank</th><th scope="col">Computer</th><th scope="col">Site</th><th scope="col">Country</th><th scope="col">Segment</th><th scope="col" class="num">Cores</th><th scope="col" class="num">Rmax (PFlop/s)</th><th scope="col" class="num">Rpeak (PFlop/s)</th></tr></thead>
   <tbody>
   {{#each rows}}
-    <tr><td class="num">{{rank_no}}</td><td>{{model}}<small>{{manufacturer}}</small></td><td>{{site}}</td><td>{{country}}</td><td>{{segment}}</td><td class="num">{{int total_cores}}</td><td class="num">{{dec rmax}}</td><td class="num">{{dec rpeak}}</td></tr>
+    <tr><td class="num">{{rank_no}}</td><td><a href="/systems/{{system_id}}">{{model}}</a><small>{{manufacturer}}</small></td><td>{{site}}</td><td>{{country}}</td><td>{{segment}}</td><td class="num">{{int total_cores}}</td><td class="num">{{dec rmax}}</td><td class="num">{{dec rpeak}}</td></tr>
   {{/each}}
   </tbody>
 </table>

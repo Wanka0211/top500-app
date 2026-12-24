@@ -1,0 +1,7 @@
+<h1>{{title}}</h1>
+<p class="lead">Search by model, manufacturer, site, or country, then open a computer to see how it changed.</p>
+<form action="/systems" hx-get="/systems" hx-target="#results" hx-trigger="input delay:300ms, submit" hx-replace-url="true" hx-sync="this:replace">
+  <label>Keyword <input type="search" name="q" value="{{q}}" maxlength="100" placeholder="For example, NVIDIA"></label>
+  <button>Search</button>
+</form>
+<section id="results" aria-live="polite">{{> systems}}</section>
