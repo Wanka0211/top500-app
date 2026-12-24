@@ -7,7 +7,7 @@ Software Engineering final exam project: normalize the TOP500 data (18 lists, 20
 ## Quick start / 快速啟動
 
 ```sh
-git clone <this repository URL> top500-app
+git clone https://github.com/Wanka0211/top500-app.git
 cd top500-app
 docker compose up
 ```
