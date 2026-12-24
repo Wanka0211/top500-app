@@ -194,6 +194,32 @@ test("extra feature: one country across the lists", async () => {
     }
 });
 
+test("extra feature: computers ordered by efficiency", async () => {
+    const newest = await get("/efficiency/result?list=43");
+    assert.match(newest.html, /reached 69\.13% of their Rpeak/);
+    assert.doesNotMatch(newest.html, /Left out/);
+    assert.deepEqual(newest.rows.slice(0, 4).map((r) => [r[0], r[1], r[3], r[6]]), [
+        ["1", "98.79%", "Japan", "469"], ["2", "98.53%", "France", "306"],
+        ["3", "97.83%", "Japan", "211"], ["4", "96.95%", "Germany", "251"],
+    ]);
+    // 逐頁載入 2019 年 11 月：499 台，排除 1 台來源錯誤 / Load every page of November 2019: 499 computers, with 1 source error left out
+    assert.match((await get("/efficiency/result?list=57")).html, /Left out: 1 /);
+    const rows = [];
+    for (let page = 0, more = true; more; page++) {
+        const result = await get(`/efficiency/result?list=57&page=${page}`);
+        rows.push(...result.rows);
+        more = result.html.includes("revealed");
+    }
+    assert.equal(rows.length, 499);
+    assert.equal(new Set(rows.map((r) => r[6])).size, 499);
+    assert.deepEqual(rows.map((r) => Number(r[0])), rows.map((r, i) => i + 1));
+    const values = rows.map((r) => parseFloat(r[1]));
+    assert.deepEqual(values, [...values].sort((a, b) => b - a));
+    assert.ok(values[0] <= 100);
+    assert.equal(rows.at(-1)[1], "2.14%");
+    assert.match((await get("/efficiency/result?list=abc")).html, /No data found/);
+});
+
 test("line chart breaks at missing lists", () => {
     const { lineChart, niceMax } = require("../chart");
     const points = [0, 1, 3].map((index) => ({ index, value: 1, label: "" }));

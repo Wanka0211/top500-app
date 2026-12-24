@@ -1,0 +1,13 @@
+<h1 class="h3">Efficiency ranking</h1>
+<p>Efficiency is Rmax divided by Rpeak: how much of its theoretical speed a computer reached in the benchmark.</p>
+<form class="row g-3 mb-3" hx-get="/efficiency/result" hx-target="#result" hx-trigger="load, change">
+    <div class="col-sm-6 col-lg-4">
+        <label class="form-label" for="list">List</label>
+        <select class="form-select" id="list" name="list">
+            {{#lists}}
+            <option value="{{list_id}}">{{listname}}</option>
+            {{/lists}}
+        </select>
+    </div>
+</form>
+<div id="result" aria-live="polite"></div>

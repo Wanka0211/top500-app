@@ -81,6 +81,9 @@ app.use('/changes', changes);
 const trends = require('./routes/trends');
 trends.connection = connection;
 app.use('/trends', trends);
+const efficiency = require('./routes/efficiency');
+efficiency.connection = connection;
+app.use('/efficiency', efficiency);
 
 // 找不到頁面 / Page not found
 app.use((req, res) => {
