@@ -1,0 +1,9 @@
+// 功能清單：導覽列、首頁與路由都由此產生 / Feature list used by the navigation, home page, and routes
+module.exports = [
+  {
+    path: '/rmax',
+    title: 'Rmax by segment',
+    description: 'Compare the total Rmax of each segment, in one list or across all lists.',
+    router: require('./routes/rmax'),
+  },
+];

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} – TOP500 Explorer</title>
+  {{!-- 讓 HTMX 也顯示錯誤回應的訊息 / Let HTMX also show the message in error responses --}}
+  <meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"...","swap":true}]}'>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/htmx.min.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/">TOP500 Explorer</a>
+      <nav aria-label="Main">
+        {{#each nav}}<a href="{{href}}"{{#if active}} aria-current="page"{{/if}}>{{title}}</a>
+        {{/each}}
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    {{{body}}}
+  </main>
+</body>
+</html>

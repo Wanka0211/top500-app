@@ -1,0 +1,69 @@
+/* 色彩與間距 / Colors and spacing */
+:root {
+  color-scheme: light;
+  --ink: #191919;
+  --muted: #5c5c5c;
+  --line: #e2e5e9;
+  --page: #f5f7f9;
+  --surface: #ffffff;
+  --accent: #1a62b3;
+  --bar: #257de0;
+  --error: #a3231b;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; padding: 8px 12px; background: var(--surface); }
+
+/* 頁首與導覽 / Header and navigation */
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; }
+.brand { padding: 14px 0; color: var(--ink); font-weight: 700; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+nav a { padding: 14px 0 11px; border-bottom: 3px solid transparent; color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { border-color: var(--accent); color: var(--ink); }
+
+/* 內容 / Content */
+main.wrap { padding-top: 32px; padding-bottom: 64px; }
+h1 { margin: 0 0 4px; font-size: 1.75rem; line-height: 1.25; }
+h2 { margin: 0 0 4px; font-size: 1.125rem; }
+.lead { margin: 0 0 24px; color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.cards a { display: block; height: 100%; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
+.cards a:hover { border-color: var(--accent); }
+.cards span { display: block; margin-top: 4px; color: var(--muted); }
+
+/* 表單 / Forms */
+form { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-bottom: 20px; }
+label { display: grid; gap: 4px; font-size: .875rem; font-weight: 600; }
+select, input, button { min-height: 44px; padding: 8px 12px; border: 1px solid #8a929b; border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; }
+select { max-width: 100%; }
+button { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+button:hover { background: #144e90; }
+
+/* 結果 / Results */
+#results { transition: opacity .15s; }
+#results.htmx-request, .htmx-request ~ #results { opacity: .5; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; }
+caption { padding: 14px 16px; font-weight: 600; text-align: left; }
+th, td { padding: 9px 16px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-size: .875rem; white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar-col { width: 40%; vertical-align: middle; }
+.bar { display: block; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--bar); }
+.message { margin: 0; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.message.error { border-color: var(--error); color: var(--error); }
+
+/* 手機版 / Small screens */
+@media (max-width: 640px) {
+  main.wrap { padding-top: 24px; }
+  form > * { flex: 1 1 100%; }
+  th, td { padding: 9px 12px; }
+  .bar-col { display: none; }
+}

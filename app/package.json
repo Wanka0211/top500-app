@@ -1,0 +1,17 @@
+{
+  "name": "top500-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TOP500 supercomputers three-tier web application",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-handlebars": "^10.0.1",
+    "htmx.org": "^2.0.11",
+    "mysql2": "^3.27.0"
+  }
+}
