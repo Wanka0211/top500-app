@@ -128,12 +128,12 @@ The source labels Rmax and Rpeak as TFlop/s, but the values are in GFlop/s: Summ
 
 ## Task 3: ETL using SQL / 以 SQL 進行 ETL
 
-The source file is [`data/data.tsv`](data/data.tsv). The scripts run in this order on MySQL 8.4:
+The source file is [`data/data.tsv`](data/data.tsv). The scripts run in this order on `mysql:latest`:
 
-原始資料是 [`data/data.tsv`](data/data.tsv)，以下腳本在 MySQL 8.4 依序執行：
+原始資料是 [`data/data.tsv`](data/data.tsv)，以下腳本在 `mysql:latest` 依序執行：
 
-1. [`db/01_schema.sql`](db/01_schema.sql) creates the tables / 建立資料表
-2. [`db/02_etl.sql`](db/02_etl.sql) loads the TSV unchanged, cleans it, fills the tables, and checks the result / 原樣匯入 TSV、清理、拆表並檢查結果
+1. [`DBMS/01_schema.sql`](DBMS/01_schema.sql) creates the tables / 建立資料表
+2. [`DBMS/02_etl.sql`](DBMS/02_etl.sql) loads the TSV unchanged, cleans it, fills the tables, and checks the result / 原樣匯入 TSV、清理、拆表並檢查結果
 
 `LOAD DATA INFILE` reads `/var/lib/mysql-files/data.tsv` on the database server, so the TSV must be copied there first.
 
@@ -339,16 +339,17 @@ SELECT DISTINCT manufacturer FROM clean_data ORDER BY manufacturer;
 INSERT INTO computer_model (name)
 SELECT DISTINCT model FROM clean_data ORDER BY model;
 
--- 載入機構；改過名的機構保留最新一期榜單的名稱 / Load the sites; a renamed site keeps its name from the newest list
+-- 載入機構；改過名的機構用子查詢找出最新一期榜單，保留當時的名稱
+-- Load the sites; a subquery finds the newest list of each site, and its name on that list is kept
 INSERT INTO site (site_id, name, country_id)
-SELECT s.site_id, s.site, c.country_id
-FROM (
-    SELECT site_id, site, country,
-           ROW_NUMBER() OVER (PARTITION BY site_id ORDER BY year DESC, month DESC, rank_no) AS newest
+SELECT DISTINCT c.site_id, c.site, co.country_id
+FROM clean_data c
+JOIN (
+    SELECT site_id, MAX(year * 100 + month) AS newest
     FROM clean_data
-) s
-JOIN country c ON c.name = s.country
-WHERE s.newest = 1;
+    GROUP BY site_id
+) n ON n.site_id = c.site_id AND n.newest = c.year * 100 + c.month
+JOIN country co ON co.name = c.country;
 
 -- 載入榜單紀錄，並以名稱找出各外鍵代碼 / Load the list entries and look up the foreign keys by name
 INSERT INTO list_entry (list_id, rank_no, system_id, manufacturer_id, model_id, site_id,
@@ -427,20 +428,20 @@ DROP TABLE original;
 
 | Tier / 層 | Implementation / 實作 |
 |---|---|
-| Presentation / 展示層 | HTML, CSS, and HTMX, rendered from Handlebars templates in [`app/views`](app/views) |
-| Application / 應用層 | Express, with one router per feature in [`app/routes`](app/routes) |
+| Presentation / 展示層 | HTML, CSS, and HTMX, rendered from Handlebars templates in [`APP/views`](APP/views) |
+| Application / 應用層 | Express, with one router per feature in [`APP/routes`](APP/routes) |
 | Data / 資料層 | MySQL, using the tables from Task 2 |
 
 ### Features / 功能
 
 | Requirement / 需求 | Page | Router |
 |---|---|---|
-| 1. Ordered sum of Rmax by segment and list / 各榜單、各 Segment 的 Rmax 總和排序 | `/rmax` | [`rmax.js`](app/routes/rmax.js) |
-| 2. Number of supercomputers by segment in a list / 榜單中各 Segment 的電腦台數 | `/segments` | [`segments.js`](app/routes/segments.js) |
-| 3. Countries in a region / 區域內的國家 | `/countries` | [`countries.js`](app/routes/countries.js) |
-| 4. Total cores by segment for a country and list / 國家在某榜單各 Segment 的核心總數 | `/cores` | [`cores.js`](app/routes/cores.js) |
-| 5. Computers within a rank range / 名次範圍內的電腦 | `/ranks` | [`ranks.js`](app/routes/ranks.js) |
-| Extra: search for a computer and follow its rank and performance over time / 自選：搜尋電腦並查看歷年名次與效能 | `/systems` | [`systems.js`](app/routes/systems.js) |
+| 1. Ordered sum of Rmax by segment and list / 各榜單、各 Segment 的 Rmax 總和排序 | `/rmax` | [`rmax.js`](APP/routes/rmax.js) |
+| 2. Number of supercomputers by segment in a list / 榜單中各 Segment 的電腦台數 | `/segments` | [`segments.js`](APP/routes/segments.js) |
+| 3. Countries in a region / 區域內的國家 | `/countries` | [`countries.js`](APP/routes/countries.js) |
+| 4. Total cores by segment for a country and list / 國家在某榜單各 Segment 的核心總數 | `/cores` | [`cores.js`](APP/routes/cores.js) |
+| 5. Computers within a rank range / 名次範圍內的電腦 | `/ranks` | [`ranks.js`](APP/routes/ranks.js) |
+| Extra: search for a computer and follow its rank and performance over time / 自選：搜尋電腦並查看歷年名次與效能 | `/systems` | [`systems.js`](APP/routes/systems.js) |
 
 Each page uses one URL. A normal request returns the full page, and an HTMX request returns only the results. Rmax and Rpeak are converted from GFlop/s to PFlop/s for display.
 
@@ -459,7 +460,7 @@ The tests call the pages over HTTP and compare them with values computed separat
 測試會透過 HTTP 呼叫各頁面，並與另外由 `data.tsv` 算出的數值比對。執行前需要已載入資料的資料庫，並設定上述環境變數。
 
 ```sh
-cd app
+cd APP
 npm install
 npm test
 ```

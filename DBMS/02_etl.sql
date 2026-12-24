@@ -109,16 +109,17 @@ SELECT DISTINCT manufacturer FROM clean_data ORDER BY manufacturer;
 INSERT INTO computer_model (name)
 SELECT DISTINCT model FROM clean_data ORDER BY model;
 
--- 載入機構；改過名的機構保留最新一期榜單的名稱 / Load the sites; a renamed site keeps its name from the newest list
+-- 載入機構；改過名的機構用子查詢找出最新一期榜單，保留當時的名稱
+-- Load the sites; a subquery finds the newest list of each site, and its name on that list is kept
 INSERT INTO site (site_id, name, country_id)
-SELECT s.site_id, s.site, c.country_id
-FROM (
-    SELECT site_id, site, country,
-           ROW_NUMBER() OVER (PARTITION BY site_id ORDER BY year DESC, month DESC, rank_no) AS newest
+SELECT DISTINCT c.site_id, c.site, co.country_id
+FROM clean_data c
+JOIN (
+    SELECT site_id, MAX(year * 100 + month) AS newest
     FROM clean_data
-) s
-JOIN country c ON c.name = s.country
-WHERE s.newest = 1;
+    GROUP BY site_id
+) n ON n.site_id = c.site_id AND n.newest = c.year * 100 + c.month
+JOIN country co ON co.name = c.country;
 
 -- 載入榜單紀錄，並以名稱找出各外鍵代碼 / Load the list entries and look up the foreign keys by name
 INSERT INTO list_entry (list_id, rank_no, system_id, manufacturer_id, model_id, site_id,
