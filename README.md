@@ -6,7 +6,7 @@ Software Engineering final exam project: normalize the TOP500 data (18 lists, 20
 
 ## Tech stack / 使用技術
 
-HTML + CSS + HTMX, Express (Node.js), MySQL, Docker Compose
+HTML + CSS (Bootstrap 5) + HTMX 4, Express 5 (Node.js) with Handlebars, MySQL, Docker Compose
 
 ## Progress / 進度
 
@@ -428,7 +428,7 @@ DROP TABLE original;
 
 | Tier / 層 | Implementation / 實作 |
 |---|---|
-| Presentation / 展示層 | HTML, CSS, and HTMX, rendered from Handlebars templates in [`APP/views`](APP/views) |
+| Presentation / 展示層 | HTML, Bootstrap, and HTMX, rendered from Handlebars templates in [`APP/views`](APP/views) |
 | Application / 應用層 | Express, with one router per feature in [`APP/routes`](APP/routes) |
 | Data / 資料層 | MySQL, using the tables from Task 2 |
 
@@ -443,9 +443,9 @@ DROP TABLE original;
 | 5. Computers within a rank range / 名次範圍內的電腦 | `/ranks` | [`ranks.js`](APP/routes/ranks.js) |
 | Extra: search for a computer and follow its rank and performance over time / 自選：搜尋電腦並查看歷年名次與效能 | `/systems` | [`systems.js`](APP/routes/systems.js) |
 
-Each page uses one URL. A normal request returns the full page, and an HTMX request returns only the results. Rmax and Rpeak are converted from GFlop/s to PFlop/s for display.
+[`index.hbs`](APP/views/index.hbs) is the frame of every page. The navigation bar uses `hx-boost` to update only `#main`. When a page is opened or reloaded directly, `app.js` returns the frame, and HTMX then loads the content from the same URL. Rmax and Rpeak are converted from GFlop/s to PFlop/s for display.
 
-每個頁面只用一個網址：一般請求回傳整頁，HTMX 請求只回傳結果片段。畫面上的 Rmax 與 Rpeak 由 GFlop/s 換算為 PFlop/s。
+[`index.hbs`](APP/views/index.hbs) 是所有頁面的外框，導覽列用 `hx-boost` 只更新 `#main`。直接開啟或重新整理頁面時，`app.js` 先回傳外框，再由 HTMX 從同一個網址載入內容。畫面上的 Rmax 與 Rpeak 由 GFlop/s 換算為 PFlop/s。
 
 ### Security / 安全
 
@@ -455,12 +455,10 @@ Each page uses one URL. A normal request returns the full page, and an HTMX requ
 
 ### Tests / 測試
 
-The tests call the pages over HTTP and compare them with values computed separately from `data.tsv`. They need a database loaded by the ETL and the variables `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE`.
+The tests use `node:test` to call the pages over HTTP and compare them with values computed separately from `data.tsv`. Run them in the web container, which can reach the database as `mysql`:
 
-測試會透過 HTTP 呼叫各頁面，並與另外由 `data.tsv` 算出的數值比對。執行前需要已載入資料的資料庫，並設定上述環境變數。
+測試使用 `node:test`，透過 HTTP 呼叫各頁面，並與另外由 `data.tsv` 算出的數值比對。請在 web 容器內執行，容器內可用 `mysql` 這個名稱連到資料庫：
 
 ```sh
-cd APP
-npm install
 npm test
 ```
