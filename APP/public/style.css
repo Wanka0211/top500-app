@@ -12,3 +12,6 @@
 .chart .dot { fill: var(--bs-body-color); stroke: var(--bs-body-bg); stroke-width: 2; }
 .chart .hit { fill: transparent; }
 .chart g:hover .dot { r: 6px; }
+
+/* 首頁問題清單 / Questions on the homepage */
+.questions li { margin-bottom: .5rem; }

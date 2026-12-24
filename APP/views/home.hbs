@@ -1,9 +1,36 @@
-<h1 class="h3">TOP500 supercomputers, 2018–2026</h1>
-<ul hx-boost:inherited="true" hx-target:inherited="#main">
-    <li><a href="/rmax">Rmax by segment</a></li>
-    <li><a href="/segments">Computers by segment</a></li>
-    <li><a href="/countries">Countries by region</a></li>
-    <li><a href="/cores">Cores by country</a></li>
-    <li><a href="/ranks">Search by rank</a></li>
-    <li><a href="/systems">Computer history</a></li>
-</ul>
+<h1 class="h3">TOP500 supercomputers</h1>
+<p>On the {{newest.listname}} list, a computer needed {{newest.entry}} PFlop/s to enter the top 500.</p>
+<div class="row g-4" hx-boost:inherited="true" hx-target:inherited="#main">
+    <div class="col-lg-8">
+        <h2 class="h5">Top 10, {{newest.listname}}</h2>
+        <div class="table-responsive">
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr><th class="text-end">Rank</th><th>Computer</th><th>Site</th><th>Country</th><th class="text-end">Rmax (PFlop/s)</th></tr>
+            </thead>
+            <tbody>
+                {{#data}}
+                <tr>
+                    <td class="text-end">{{rank_no}}</td>
+                    <td class="wide"><a href="/systems/{{system_id}}">{{model}}</a></td>
+                    <td class="wide">{{site}}</td>
+                    <td>{{country}}</td>
+                    <td class="text-end">{{rmax}}</td>
+                </tr>
+                {{/data}}
+            </tbody>
+        </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <h2 class="h5">Look up</h2>
+        <ul class="list-unstyled questions">
+            <li><a href="/rmax">Which segment has the most computing power?</a></li>
+            <li><a href="/segments">How many computers does each segment use?</a></li>
+            <li><a href="/countries">Which countries are in a region?</a></li>
+            <li><a href="/cores">Who uses the cores in a country?</a></li>
+            <li><a href="/ranks">Which computers are ranked 1 to 20?</a></li>
+            <li><a href="/systems">How has one computer's rank changed?</a></li>
+        </ul>
+    </div>
+</div>

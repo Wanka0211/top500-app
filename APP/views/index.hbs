@@ -15,9 +15,7 @@
     <header>
         {{> navbar}}
     </header>
-    <main id="main" class="container py-4" {{#where}}hx-trigger="load" hx-get="{{.}}"{{/where}}>
-        {{^where}}{{> home}}{{/where}}
-    </main>
+    <main id="main" class="container py-4" hx-trigger="load" hx-get="{{where}}"></main>
     <script>
         // 手機版：換頁後收起選單 / Small screens: close the menu after the page changes
         document.addEventListener('htmx:after:swap', () => {

@@ -45,17 +45,15 @@ app.get(/.*/, (req, res, next) => {
     else {
         res.render('index', {
             title: 'TOP500',
-            where: req.path == '/' ? null : req.url
+            where: req.url
         });
     }
 });
 
-// 首頁內容 / Homepage content
-app.get('/', (req, res) => {
-    res.render('home');
-});
-
-// 各功能的 router / Routers of the features
+// 首頁與各功能的 router / Routers of the homepage and the features
+const home = require('./routes/home');
+home.connection = connection;
+app.use('/', home);
 const rmax = require('./routes/rmax');
 rmax.connection = connection;
 app.use('/rmax', rmax);

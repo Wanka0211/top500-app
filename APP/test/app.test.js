@@ -32,11 +32,19 @@ async function get(url) {
 test("full pages get the frame and HTMX requests get a fragment", async () => {
     const home = await (await fetch(baseUrl + "/")).text();
     assert.match(home, /<!DOCTYPE html>/);
-    assert.match(home, /TOP500 supercomputers/);
+    assert.match(home, /<main[^>]*hx-get="\/"/);
     const page = await (await fetch(baseUrl + "/rmax")).text();
     assert.match(page, /<main[^>]*hx-get="\/rmax"/);
     assert.doesNotMatch((await get("/")).html, /<html/);
     assert.equal((await get("/missing")).status, 404);
+});
+
+test("homepage: entry level and top 10 of the newest list", async () => {
+    const { html, rows } = await get("/");
+    assert.match(html, /On the November 2026 list, a computer needed 2\.87 PFlop\/s/);
+    assert.equal(rows.length, 10);
+    assert.deepEqual([rows[0][0], rows[0][3], rows[0][4]], ["1", "China", "2,198.40"]);
+    assert.equal(rows[9][0], "10");
 });
 
 test("requirement 1: ordered sum of Rmax by segment and list", async () => {
