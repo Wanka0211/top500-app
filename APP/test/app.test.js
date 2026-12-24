@@ -154,6 +154,25 @@ test("extra feature: rank of your own computer on every list", async () => {
     assert.equal((await get("/compete/result")).status, 400);
 });
 
+test("extra feature: computers that joined or left since the previous list", async () => {
+    const menu = [...(await get("/changes")).html.matchAll(/<option value="\d+">(.*?)</g)].map((m) => m[1]);
+    assert.equal(menu.length, 17);
+    assert.deepEqual([menu[0], menu.at(-1)], ["November 2026", "November 2018"]);
+
+    const newest = await get("/changes/result?list=43");
+    assert.match(newest.html, /Compared with June 2026/);
+    assert.match(newest.html, /Joined \(28\)[\s\S]*Left \(28\)/);
+    assert.equal(newest.rows.length, 56);
+    assert.deepEqual([newest.rows[0][0], newest.rows[0][3]], ["12", "South Korea"]);
+    assert.deepEqual([newest.rows[28][0], newest.rows[28][3]], ["349", "United States"]);
+    assert.match(newest.html, /href="\/systems\/180515"/);
+
+    assert.match((await get("/changes/result?list=59")).html, /Compared with June 2018[\s\S]*Joined \(154\)[\s\S]*Left \(154\)/);
+    for (const list of ["60", "999", "abc", ""]) {
+        assert.match((await get(`/changes/result?list=${list}`)).html, /no previous list/, list);
+    }
+});
+
 test("line chart breaks at missing lists", () => {
     const { lineChart, niceMax } = require("../chart");
     const points = [0, 1, 3].map((index) => ({ index, value: 1, label: "" }));

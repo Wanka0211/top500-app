@@ -1,0 +1,13 @@
+<h1 class="h3">Joined and left</h1>
+<p>Compare a list with the one before it.</p>
+<form class="row g-3 mb-3" hx-get="/changes/result" hx-target="#result" hx-trigger="load, change">
+    <div class="col-sm-6 col-lg-4">
+        <label class="form-label" for="list">List</label>
+        <select class="form-select" id="list" name="list">
+            {{#lists}}
+            <option value="{{list_id}}">{{listname}}</option>
+            {{/lists}}
+        </select>
+    </div>
+</form>
+<div id="result" aria-live="polite"></div>

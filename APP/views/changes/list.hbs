@@ -1,0 +1,25 @@
+<p>Compared with {{previous}}. Computers are matched by SystemID, so one that was registered again counts as both left and joined.</p>
+<div class="row g-4">
+    {{#each tables}}
+    <div class="col-lg-6">
+        <h2 class="h5">{{name}} ({{data.length}})</h2>
+        <div class="table-responsive">
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr><th class="text-end">{{rankName}}</th><th>Computer</th><th>Site</th><th>Country</th></tr>
+            </thead>
+            <tbody>
+                {{#each data}}
+                <tr>
+                    <td class="text-end">{{rank_no}}</td>
+                    <td class="wide"><a href="/systems/{{system_id}}" hx-boost="true" hx-target="#main">{{model}}</a></td>
+                    <td>{{site}}</td>
+                    <td>{{country}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        </div>
+    </div>
+    {{/each}}
+</div>
