@@ -1,2 +1,5 @@
 /* 結果更新時調淡 / Fade results while they are being updated */
 .htmx-request #result, #result.htmx-request { opacity: .5; }
+
+/* 長文字欄位在手機上保留可讀寬度 / Keep long text columns readable on small screens */
+.wide { min-width: 220px; }

@@ -1,0 +1,25 @@
+{{#if data}}
+<div class="table-responsive">
+<table class="table table-striped table-hover">
+    <thead>
+        <tr><th class="text-end">Rank</th><th>Computer</th><th>Site</th><th>Country</th><th>Segment</th><th class="text-end">Cores</th><th class="text-end">Rmax (PFlop/s)</th><th class="text-end">Rpeak (PFlop/s)</th></tr>
+    </thead>
+    <tbody>
+        {{#data}}
+        <tr>
+            <td class="text-end">{{rank_no}}</td>
+            <td class="wide">{{model}}<br><small class="text-body-secondary">{{manufacturer}}</small></td>
+            <td class="wide">{{site}}</td>
+            <td>{{country}}</td>
+            <td>{{segment}}</td>
+            <td class="text-end">{{cores}}</td>
+            <td class="text-end">{{rmax}}</td>
+            <td class="text-end">{{rpeak}}</td>
+        </tr>
+        {{/data}}
+    </tbody>
+</table>
+</div>
+{{else}}
+<p class="alert alert-info">No data found for this selection.</p>
+{{/if}}

@@ -67,6 +67,9 @@ app.use('/countries', countries);
 const cores = require('./routes/cores');
 cores.connection = connection;
 app.use('/cores', cores);
+const ranks = require('./routes/ranks');
+ranks.connection = connection;
+app.use('/ranks', ranks);
 
 // 找不到頁面 / Page not found
 app.use((req, res) => {
