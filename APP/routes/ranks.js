@@ -7,7 +7,7 @@ function doSQL(SQL, parms, res, callback) {
     app.connection.execute(SQL, parms, function (err, data) {
         if(err) {
             console.log(err);
-            res.status(500).send('<p class="alert alert-danger">The data could not be loaded. Please try again.</p>');
+            res.status(500).send('<p class="text-danger">The data could not be loaded. Please try again.</p>');
         }
         else {
             callback(data);
@@ -33,7 +33,7 @@ app.get('/result', function (req, res) {
     // 名次必須是 1 到 500 的整數，且最小值不大於最大值
     // Ranks must be whole numbers from 1 to 500, and the minimum must not exceed the maximum
     if( !Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max > 500 || min > max ) {
-        res.status(400).send('<p class="alert alert-warning">Enter whole numbers from 1 to 500, with the minimum not greater than the maximum.</p>');
+        res.status(400).send('<p class="text-danger">Enter whole numbers from 1 to 500, with the minimum not greater than the maximum.</p>');
         return;
     }
     let SQL = `SELECT e.rank_no, e.system_id, cm.name AS model, m.name AS manufacturer, si.name AS site,

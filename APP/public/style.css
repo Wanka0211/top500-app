@@ -8,7 +8,7 @@
 .chart { display: block; width: 100%; height: auto; }
 .chart text { fill: var(--bs-secondary-color); font-size: 13px; }
 .chart .grid { stroke: var(--bs-border-color); }
-.chart path { fill: none; stroke: var(--bs-primary); stroke-width: 2; }
-.chart .dot { fill: var(--bs-primary); stroke: var(--bs-body-bg); stroke-width: 2; }
+.chart path { fill: none; stroke: var(--bs-body-color); stroke-width: 2; }
+.chart .dot { fill: var(--bs-body-color); stroke: var(--bs-body-bg); stroke-width: 2; }
 .chart .hit { fill: transparent; }
 .chart g:hover .dot { r: 6px; }

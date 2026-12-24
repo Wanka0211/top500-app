@@ -7,7 +7,7 @@ function doSQL(SQL, parms, res, callback) {
     app.connection.execute(SQL, parms, function (err, data) {
         if(err) {
             console.log(err);
-            res.status(500).send('<p class="alert alert-danger">The data could not be loaded. Please try again.</p>');
+            res.status(500).send('<p class="text-danger">The data could not be loaded. Please try again.</p>');
         }
         else {
             callback(data);
@@ -39,9 +39,6 @@ app.get('/result', function (req, res) {
                GROUP BY l.list_id, l.year, l.month, s.segment_id, s.name`;
     SQL += req.query.order == 'rmax' ? ' ORDER BY total DESC' : ' ORDER BY l.year DESC, l.month DESC, total DESC';
     doSQL(SQL, [list, list], res, function(data) {
-        // 長條寬度：與最大值的比例 / Bar width relative to the largest value
-        const max = Math.max(...data.map((row) => Number(row.total)));
-        data.forEach((row) => { row.width = row.total / max * 100; });
         res.render('rmax/list', {
             data: data
         });

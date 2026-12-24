@@ -1,5 +1,4 @@
-<h1>Search by rank</h1>
-<p class="text-body-secondary">Choose a list and a rank range from 1 to 500.</p>
+<h1 class="h3">Search by rank</h1>
 <form class="row g-3 mb-3 align-items-end" hx-get="/ranks/result" hx-target="#result" hx-trigger="load, submit">
     <div class="col-sm-6 col-lg-4">
         <label class="form-label" for="list">List</label>
@@ -18,7 +17,7 @@
         <input class="form-control" type="number" id="max" name="max" value="20" min="1" max="500" required>
     </div>
     <div class="col-12 col-lg-auto">
-        <button class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+        <button class="btn btn-secondary">Search</button>
     </div>
 </form>
 <div id="result" aria-live="polite"></div>

@@ -7,7 +7,7 @@ function doSQL(SQL, parms, res, callback) {
     app.connection.execute(SQL, parms, function (err, data) {
         if(err) {
             console.log(err);
-            res.status(500).send('<p class="alert alert-danger">The data could not be loaded. Please try again.</p>');
+            res.status(500).send('<p class="text-danger">The data could not be loaded. Please try again.</p>');
         }
         else {
             callback(data);
@@ -40,8 +40,6 @@ app.get('/result', function (req, res) {
                GROUP BY s.segment_id, s.name
                ORDER BY total DESC, segment`;
     doSQL(SQL, [parseInt(req.query.country) || 0, parseInt(req.query.list) || 0], res, function(data) {
-        // 長條寬度：與第一筆（最大值）的比例 / Bar width relative to the first row, which is the largest
-        data.forEach((row) => { row.width = row.total / data[0].total * 100; });
         res.render('cores/list', {
             data: data
         });

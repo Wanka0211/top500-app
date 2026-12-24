@@ -19,7 +19,6 @@ app.use(express.static('public'));
 app.use(express.static('node_modules/htmx.org/dist'));
 app.use(express.static('node_modules/bootstrap/dist/css'));
 app.use(express.static('node_modules/bootstrap/dist/js'));
-app.use(express.static('node_modules/bootstrap-icons/font'));
 
 // 用 connection pool 管理連線，斷線後會自動重新連線；啟動時先測試一次，失敗就結束程式
 // Manage connections with a pool, which reconnects after a lost connection; test it once at startup and stop if it fails
@@ -45,7 +44,7 @@ app.get(/.*/, (req, res, next) => {
     }
     else {
         res.render('index', {
-            title: 'TOP500 Explorer',
+            title: 'TOP500',
             where: req.path == '/' ? null : req.url
         });
     }
@@ -78,13 +77,13 @@ app.use('/systems', systems);
 
 // 找不到頁面 / Page not found
 app.use((req, res) => {
-    res.status(404).send('<p class="alert alert-warning">Page not found.</p>');
+    res.status(404).send('<p>Page not found.</p>');
 });
 
 // 其他錯誤：細節只寫進記錄 / Other errors: details go only to the log
 app.use((err, req, res, next) => {
     console.log(err);
-    res.status(500).send('<p class="alert alert-danger">Something went wrong. Please try again.</p>');
+    res.status(500).send('<p class="text-danger">Something went wrong. Please try again.</p>');
 });
 
 // 直接執行時才監聽，讓測試可以載入 app / Listen only when run directly, so that tests can load the app

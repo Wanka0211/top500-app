@@ -1,8 +1,8 @@
 {{#if data}}
 <div class="table-responsive">
-<table class="table table-striped table-hover">
+<table class="table table-sm table-bordered">
     <thead>
-        <tr><th>List</th><th>Segment</th><th class="text-end">Rmax (PFlop/s)</th><th class="w-50 d-none d-md-table-cell" aria-hidden="true"></th></tr>
+        <tr><th>List</th><th>Segment</th><th class="text-end">Rmax (PFlop/s)</th></tr>
     </thead>
     <tbody>
         {{#data}}
@@ -10,12 +10,11 @@
             <td>{{listname}}</td>
             <td>{{segment}}</td>
             <td class="text-end">{{rmax}}</td>
-            <td class="align-middle d-none d-md-table-cell" aria-hidden="true"><div class="progress"><div class="progress-bar" style="width: {{width}}%"></div></div></td>
         </tr>
         {{/data}}
     </tbody>
 </table>
 </div>
 {{else}}
-<p class="alert alert-info">No data found for this selection.</p>
+<p>No data found for this selection.</p>
 {{/if}}

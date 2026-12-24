@@ -7,7 +7,7 @@ function doSQL(SQL, parms, res, callback) {
     app.connection.execute(SQL, parms, function (err, data) {
         if(err) {
             console.log(err);
-            res.status(500).send('<p class="alert alert-danger">The data could not be loaded. Please try again.</p>');
+            res.status(500).send('<p class="text-danger">The data could not be loaded. Please try again.</p>');
         }
         else {
             callback(data);
@@ -76,7 +76,7 @@ app.get('/:ID', function (req, res) {
                ORDER BY l.year, l.month`;
         doSQL(SQL, [parseInt(req.params.ID) || 0], res, function(data) {
             if( data.length == 0 ) {
-                res.status(404).send('<p class="alert alert-warning">Computer not found.</p>');
+                res.status(404).send('<p class="text-danger">Computer not found.</p>');
                 return;
             }
             const names = lists.map((l) => l.listname);

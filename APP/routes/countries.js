@@ -7,7 +7,7 @@ function doSQL(SQL, parms, res, callback) {
     app.connection.execute(SQL, parms, function (err, data) {
         if(err) {
             console.log(err);
-            res.status(500).send('<p class="alert alert-danger">The data could not be loaded. Please try again.</p>');
+            res.status(500).send('<p class="text-danger">The data could not be loaded. Please try again.</p>');
         }
         else {
             callback(data);
