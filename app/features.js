@@ -18,4 +18,10 @@ module.exports = [
     description: 'Choose a region and list its countries.',
     router: require('./routes/countries'),
   },
+  {
+    path: '/cores',
+    title: 'Cores by country',
+    description: 'Choose a country and a list to total the cores in each segment.',
+    router: require('./routes/cores'),
+  },
 ];

@@ -1,0 +1,8 @@
+<h1>{{title}}</h1>
+<p class="lead">Choose a country and a list to see the total number of cores in each segment.</p>
+<form action="/cores" hx-get="/cores" hx-target="#results" hx-trigger="change, submit" hx-push-url="true" hx-sync="this:replace">
+  <label>Country <select name="country">{{> options options=countries}}</select></label>
+  <label>List <select name="list">{{> options options=lists}}</select></label>
+  <button>Show</button>
+</form>
+<section id="results" aria-live="polite">{{> cores}}</section>

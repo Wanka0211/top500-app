@@ -72,3 +72,17 @@ test('requirement 3: countries in a region', async () => {
   assert.equal(names.length, 49);
   assert.equal((await get('/countries?region=99')).status, 400);
 });
+
+test('requirement 4: total cores by segment for a country and list', async () => {
+  const { html } = await get('/cores', false);
+  const id = (name) => html.match(new RegExp(`<option value="(\\d+)"[^>]*>${name}<`))[1];
+  assert.deepEqual((await get(`/cores?country=${id('Taiwan')}&list=43`)).rows.map((r) => r.slice(0, 2)), [
+    ['Research', '557,184'], ['Government', '276,480'], ['Vendor', '143,360'], ['Industry', '112,640'],
+  ]);
+  // 2018 年的來源寫成 "Korea, South" / The source used "Korea, South" in 2018
+  assert.deepEqual((await get(`/cores?country=${id('South Korea')}&list=60`)).rows.map((r) => r.slice(0, 2)), [
+    ['Research', '709,220'], ['Industry', '134,080'],
+  ]);
+  assert.match((await get(`/cores?country=${id('New Zealand')}&list=43`)).html, /has no supercomputers/);
+  assert.equal((await get('/cores?country=0')).status, 400);
+});
