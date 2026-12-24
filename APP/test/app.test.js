@@ -202,6 +202,11 @@ test("extra feature: computers ordered by efficiency", async () => {
         ["1", "98.79%", "Japan", "469"], ["2", "98.53%", "France", "306"],
         ["3", "97.83%", "Japan", "211"], ["4", "96.95%", "Germany", "251"],
     ]);
+    // 接近或剛好在進位邊界的值也要正確 / Values near or exactly at a rounding boundary must also be right
+    const all = (await Promise.all([...Array(50).keys()].map((page) => get(`/efficiency/result?list=43&page=${page}`)))).flatMap((r) => r.rows);
+    assert.equal(all.length, 500);
+    assert.equal(all.find((r) => r[6] === "296")[1], "81.10%");
+    assert.equal(all.find((r) => r[6] === "240")[1], "58.13%");
     // 逐頁載入 2019 年 11 月：499 台，排除 1 台來源錯誤 / Load every page of November 2019: 499 computers, with 1 source error left out
     assert.match((await get("/efficiency/result?list=57")).html, /Left out: 1 /);
     const rows = [];
