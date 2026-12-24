@@ -1,0 +1,21 @@
+<h1>Rmax by segment</h1>
+<p class="text-body-secondary">Rmax is the performance measured by the LINPACK benchmark.</p>
+<form class="row g-3 mb-3" hx-get="/rmax/result" hx-target="#result" hx-trigger="load, change">
+    <div class="col-sm-6 col-lg-4">
+        <label class="form-label" for="list">List</label>
+        <select class="form-select" id="list" name="list">
+            <option value="0">All lists</option>
+            {{#lists}}
+            <option value="{{list_id}}">{{listname}}</option>
+            {{/lists}}
+        </select>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <label class="form-label" for="order">Order by</label>
+        <select class="form-select" id="order" name="order">
+            <option value="list">List, then highest Rmax</option>
+            <option value="rmax">Highest Rmax overall</option>
+        </select>
+    </div>
+</form>
+<div id="result" aria-live="polite"></div>

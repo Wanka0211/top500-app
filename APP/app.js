@@ -55,6 +55,9 @@ app.get('/', (req, res) => {
 });
 
 // 各功能的 router / Routers of the features
+const rmax = require('./routes/rmax');
+rmax.connection = connection;
+app.use('/rmax', rmax);
 
 // 找不到頁面 / Page not found
 app.use((req, res) => {

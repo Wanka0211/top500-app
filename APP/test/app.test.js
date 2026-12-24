@@ -38,3 +38,19 @@ test("full pages get the frame and HTMX requests get a fragment", async () => {
     assert.doesNotMatch((await get("/")).html, /<html/);
     assert.equal((await get("/missing")).status, 404);
 });
+
+test("requirement 1: ordered sum of Rmax by segment and list", async () => {
+    assert.match((await get("/rmax")).html, /November 2026/);
+    assert.deepEqual((await get("/rmax/result?list=43&order=list")).rows.map((r) => r.slice(0, 3)), [
+        ["November 2026", "Research", "11,918.24"], ["November 2026", "Industry", "4,067.95"],
+        ["November 2026", "Academic", "2,172.28"], ["November 2026", "Vendor", "649.61"],
+        ["November 2026", "Others", "648.71"], ["November 2026", "Government", "253.78"],
+    ]);
+    const all = (await get("/rmax/result?list=0")).rows;
+    assert.equal(all.length, 107);
+    assert.equal(all[0][0], "November 2026");
+    assert.equal(all.at(-1)[0], "June 2018");
+    const overall = (await get("/rmax/result?list=0&order=rmax")).rows.map((r) => Number(r[2].replaceAll(",", "")));
+    assert.deepEqual(overall, [...overall].sort((a, b) => b - a));
+    assert.match((await get("/rmax/result?list=999")).html, /No data found/);
+});
