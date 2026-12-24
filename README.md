@@ -13,7 +13,7 @@ HTML + CSS + HTMX, Express (Node.js), MySQL, Docker Compose
 - [x] Task 1: GitHub repository / 建立 repo
 - [x] Task 2: Database design & normalization / 資料庫設計與正規化
 - [x] Task 3: ETL using SQL / 以 SQL 進行 ETL
-- [ ] Task 4: Three-tier web application / 三層式網頁應用程式
+- [x] Task 4: Three-tier web application / 三層式網頁應用程式
 - [ ] Task 5: Deployment with Docker Compose / 以 Docker Compose 部署
 
 ## Task 2: Database design / 資料庫設計
@@ -422,3 +422,44 @@ DROP TABLE original;
 | `manufacturer` | 80 |
 | `computer_model` | 917 |
 | `list_entry` | 9,000 |
+
+## Task 4: Three-tier web application / 三層式網頁應用程式
+
+| Tier / 層 | Implementation / 實作 |
+|---|---|
+| Presentation / 展示層 | HTML, CSS, and HTMX, rendered from Handlebars templates in [`app/views`](app/views) |
+| Application / 應用層 | Express, with one router per feature in [`app/routes`](app/routes) |
+| Data / 資料層 | MySQL, using the tables from Task 2 |
+
+### Features / 功能
+
+| Requirement / 需求 | Page | Router |
+|---|---|---|
+| 1. Ordered sum of Rmax by segment and list / 各榜單、各 Segment 的 Rmax 總和排序 | `/rmax` | [`rmax.js`](app/routes/rmax.js) |
+| 2. Number of supercomputers by segment in a list / 榜單中各 Segment 的電腦台數 | `/segments` | [`segments.js`](app/routes/segments.js) |
+| 3. Countries in a region / 區域內的國家 | `/countries` | [`countries.js`](app/routes/countries.js) |
+| 4. Total cores by segment for a country and list / 國家在某榜單各 Segment 的核心總數 | `/cores` | [`cores.js`](app/routes/cores.js) |
+| 5. Computers within a rank range / 名次範圍內的電腦 | `/ranks` | [`ranks.js`](app/routes/ranks.js) |
+| Extra: search for a computer and follow its rank and performance over time / 自選：搜尋電腦並查看歷年名次與效能 | `/systems` | [`systems.js`](app/routes/systems.js) |
+
+Each page uses one URL. A normal request returns the full page, and an HTMX request returns only the results. Rmax and Rpeak are converted from GFlop/s to PFlop/s for display.
+
+每個頁面只用一個網址：一般請求回傳整頁，HTMX 請求只回傳結果片段。畫面上的 Rmax 與 Rpeak 由 GFlop/s 換算為 PFlop/s。
+
+### Security / 安全
+
+- All user input goes through prepared statements, and sort orders come from a fixed list. / 使用者輸入一律經由 prepared statement，排序方式只接受固定選項。
+- Templates escape HTML, and error details are logged instead of shown. / 樣板會跳脫 HTML，錯誤細節只寫入記錄。
+- Database credentials are read from environment variables, and the application only needs `SELECT`. / 資料庫帳密由環境變數讀取，應用程式只需要 `SELECT` 權限。
+
+### Tests / 測試
+
+The tests call the pages over HTTP and compare them with values computed separately from `data.tsv`. They need a database loaded by the ETL and the variables `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE`.
+
+測試會透過 HTTP 呼叫各頁面，並與另外由 `data.tsv` 算出的數值比對。執行前需要已載入資料的資料庫，並設定上述環境變數。
+
+```sh
+cd app
+npm install
+npm test
+```
