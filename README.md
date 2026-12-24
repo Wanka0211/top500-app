@@ -453,10 +453,16 @@ DROP TABLE original;
 | Extra: search for a computer and follow its rank and performance over time / 自選：搜尋電腦並查看歷年名次與效能 | `/systems` | [`systems.js`](APP/routes/systems.js) |
 | Extra: enter an Rmax and see its rank on every list / 自選：輸入 Rmax，查看在各期榜單的名次 | `/compete` | [`compete.js`](APP/routes/compete.js) |
 | Extra: computers that joined or left since the previous list / 自選：和前一期相比，進榜與掉榜的電腦 | `/changes` | [`changes.js`](APP/routes/changes.js) |
+| Extra: one country's computers, total Rmax, and world rank over time / 自選：一個國家歷年的台數、Rmax 總和與世界排名 | `/trends` | [`trends.js`](APP/routes/trends.js) |
+| Extra: computers ordered by efficiency / 自選：依運算效率排序的電腦 | `/efficiency` | [`efficiency.js`](APP/routes/efficiency.js) |
 
 The homepage ([`home.js`](APP/routes/home.js)) shows the top 10 of the newest list. The `/changes` page matches computers by `SystemID`, so a computer that was registered again counts as both left and joined.
 
 首頁（[`home.js`](APP/routes/home.js)）顯示最新一期的前 10 名。`/changes` 以 `SystemID` 判斷是否為同一台電腦，重新登錄的電腦會同時算成掉榜與進榜。
+
+Efficiency is Rmax ÷ Rpeak. Rmax cannot exceed Rpeak, so `/efficiency` leaves out rows where it does. This affects one computer (`SystemID` 179801) on two lists, November 2019 and June 2020; the source corrected its Rpeak on the next list.
+
+效率是 Rmax ÷ Rpeak。Rmax 不可能超過 Rpeak，所以 `/efficiency` 不列入超過的資料：只有一台電腦（`SystemID` 179801）在 2019 年 11 月與 2020 年 6 月兩期有此問題，來源在下一期已更正 Rpeak。
 
 [`index.hbs`](APP/views/index.hbs) is the frame of every page. The navigation bar uses `hx-boost` to update only `#main`. When a page is opened or reloaded directly, `app.js` returns the frame, and HTMX then loads the content from the same URL. Rmax and Rpeak are converted from GFlop/s to PFlop/s for display.
 
