@@ -1,0 +1,10 @@
+# 機密設定，不可 commit / Secrets, never commit
+.env
+
+# 相依套件 / Dependencies
+node_modules/
+
+# 系統與編輯器檔案 / OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/

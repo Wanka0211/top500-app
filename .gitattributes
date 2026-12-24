@@ -1,0 +1,5 @@
+# 強制 LF，避免 Windows clone 後 TSV 與腳本多出 \r
+# Force LF so a Windows clone does not add \r to the TSV and scripts
+*.tsv text eol=lf
+*.sql text eol=lf
+*.sh  text eol=lf
