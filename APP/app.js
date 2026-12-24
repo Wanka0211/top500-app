@@ -1,57 +1,78 @@
-const path = require('path');
 const express = require('express');
-const { engine } = require('express-handlebars');
-const config = require('./config');
-const features = require('./features');
-const { isPartial } = require('./lib/http');
+const db = require('mysql2');
 
 const app = express();
-app.disable('x-powered-by');
 
-// Handlebars 樣板與格式化 helper / Handlebars templates and formatting helpers
+// 樣板引擎：不套用共用版面，因為多數回應只是頁面的一部分
+// Template engine: no default layout, because most responses are only part of a page
+const {engine} = require('express-handlebars');
 app.engine('hbs', engine({
-  extname: '.hbs',
-  helpers: {
-    eq: (a, b) => a === b,
-    int: (n) => n.toLocaleString('en-US'),
-    dec: (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-  },
+    extname: '.hbs',
+    defaultLayout: false,
+    partialsDir: 'views'
 }));
 app.set('view engine', 'hbs');
-app.set('views', path.join(__dirname, 'views'));
+app.set('views', './views');
 
-// 靜態檔案；HTMX 由本機套件提供，不依賴外部 CDN / Static files; HTMX is served from the local package, not a CDN
-app.use(express.static(path.join(__dirname, 'public')));
-app.get('/htmx.min.js', (req, res) => res.sendFile(require.resolve('htmx.org/dist/htmx.min.js')));
+// 靜態檔案與前端函式庫 / Static files and frontend libraries
+app.use(express.static('public'));
+app.use(express.static('node_modules/htmx.org/dist'));
+app.use(express.static('node_modules/bootstrap/dist/css'));
+app.use(express.static('node_modules/bootstrap/dist/js'));
+app.use(express.static('node_modules/bootstrap-icons/font'));
 
-// 提供導覽列資料並標示目前頁面 / Provide navigation data and mark the current page
-app.use((req, res, next) => {
-  res.locals.nav = features.map(({ path: href, title, description }) => ({
-    href, title, description, active: req.path === href || req.path.startsWith(`${href}/`),
-  }));
-  next();
+// 連線到資料庫，失敗就結束程式 / Connect to the database, and stop the program if it fails
+const configs = require('./config');
+const connection = db.createConnection(configs.db);
+connection.connect( (err) => {
+    if(err) {
+        console.log("Error connecting to database: ", err);
+        process.exit(1);
+    }
+    else {
+        console.log("Connected to database");
+    }
 });
 
-app.get('/', (req, res) => res.render('home', { title: 'Overview' }));
-features.forEach((feature) => app.use(feature.path, feature.router));
+// 整頁請求回傳外框，再由 HTMX 載入 where 指定的內容；HTMX 請求交給後面的 router
+// Full-page requests get the frame, which loads the content at "where"; HTMX requests go on to the routers
+app.get(/.*/, (req, res, next) => {
+    res.vary('HX-Request');
+    if( req.get("HX-Request") ) {
+        next();
+    }
+    else {
+        res.render('index', {
+            title: 'TOP500 Explorer',
+            where: req.path == '/' ? null : req.url
+        });
+    }
+});
+
+// 首頁內容 / Homepage content
+app.get('/', (req, res) => {
+    res.render('home');
+});
+
+// 各功能的 router / Routers of the features
 
 // 找不到頁面 / Page not found
-app.use((req, res, next) => next(Object.assign(new Error('Page not found.'), { status: 404 })));
-
-// 統一錯誤處理：細節只寫進記錄，不顯示給使用者 / Error handler: details go to the log, not to the user
-app.use((err, req, res, next) => {
-  if (res.headersSent) return next(err);
-  const status = err.status >= 400 && err.status < 500 ? err.status : 500;
-  if (status === 500) console.error(err);
-  const message = status === 500 ? 'The data could not be loaded. Please try again.' : err.message;
-  res.status(status).vary('HX-Request');
-  if (isPartial(req)) return res.render('partials/error', { message, layout: false });
-  return res.render('error', { title: 'Error', message });
+app.use((req, res) => {
+    res.status(404).send('<p class="alert alert-warning">Page not found.</p>');
 });
 
-// 直接執行時才監聽，測試可以只載入 app / Listen only when run directly, so tests can load the app
+// 其他錯誤：細節只寫進記錄 / Other errors: details go only to the log
+app.use((err, req, res, next) => {
+    console.log(err);
+    res.status(500).send('<p class="alert alert-danger">Something went wrong. Please try again.</p>');
+});
+
+// 直接執行時才監聽，讓測試可以載入 app / Listen only when run directly, so that tests can load the app
 if (require.main === module) {
-  app.listen(config.port, () => console.log(`Listening on port ${config.port}`));
+    app.listen(80, function () {
+        console.log('Web server listening on port 80!');
+    });
 }
 
 module.exports = app;
+module.exports.connection = connection;

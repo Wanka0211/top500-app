@@ -1,8 +1,0 @@
-<h1>{{title}}</h1>
-<p class="lead">Rmax is the performance measured by the LINPACK benchmark.</p>
-<form action="/rmax" hx-get="/rmax" hx-target="#results" hx-trigger="change, submit" hx-push-url="true" hx-sync="this:replace">
-  <label>List <select name="list">{{> options options=lists}}</select></label>
-  <label>Order by <select name="order">{{> options options=orders}}</select></label>
-  <button>Show</button>
-</form>
-<section id="results" aria-live="polite">{{> rmax}}</section>

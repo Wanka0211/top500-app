@@ -1,7 +1,0 @@
-<h1>{{title}}</h1>
-<p class="lead">Choose a region to see its countries that have appeared in the TOP500 since 2018.</p>
-<form action="/countries" hx-get="/countries" hx-target="#results" hx-trigger="change, submit" hx-push-url="true" hx-sync="this:replace">
-  <label>Region <select name="region">{{> options options=regions}}</select></label>
-  <button>Show</button>
-</form>
-<section id="results" aria-live="polite">{{> countries}}</section>
