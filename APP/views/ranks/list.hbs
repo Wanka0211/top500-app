@@ -8,7 +8,7 @@
         {{#data}}
         <tr>
             <td class="text-end">{{rank_no}}</td>
-            <td class="wide">{{model}}<br><small class="text-body-secondary">{{manufacturer}}</small></td>
+            <td class="wide"><a href="/systems/{{system_id}}" hx-boost="true" hx-target="#main">{{model}}</a><br><small class="text-body-secondary">{{manufacturer}}</small></td>
             <td class="wide">{{site}}</td>
             <td>{{country}}</td>
             <td>{{segment}}</td>

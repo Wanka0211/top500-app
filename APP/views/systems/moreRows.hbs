@@ -1,0 +1,12 @@
+{{#data}}
+<tr>
+    <td class="wide"><a href="/systems/{{system_id}}" hx-boost="true" hx-target="#main">{{model}}</a><br><small class="text-body-secondary">{{manufacturer}}</small></td>
+    <td class="wide">{{site}}</td>
+    <td>{{country}}</td>
+    <td class="text-end">{{best_rank}}</td>
+    <td class="text-end">{{list_count}}</td>
+</tr>
+{{/data}}
+{{#if more}}
+<tr hx-get="{{nextPage}}" hx-trigger="revealed" hx-swap="outerHTML"><td colspan="5" class="text-center text-body-secondary">Loading more...</td></tr>
+{{/if}}

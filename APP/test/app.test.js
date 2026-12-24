@@ -102,3 +102,37 @@ test("requirement 5: computers within a rank range", async () => {
         assert.equal((await get(`/ranks/result?list=43&${range}`)).status, 400, range);
     }
 });
+
+test("extra feature: computer search with infinite scroll, and history", async () => {
+    const { html, rows } = await get("/systems/179397");
+    assert.equal(rows.length, 13);
+    assert.deepEqual(rows[0].slice(0, 4), ["June 2024", "9", "148.60", "2,414,592"]);
+    assert.deepEqual(rows.at(-1).slice(0, 4), ["June 2018", "1", "122.30", "2,282,544"]);
+    assert.equal(html.match(/<svg/g).length, 2);
+    assert.doesNotMatch(html, /NaN|undefined/);
+
+    // 逐頁載入直到結束：台灣共 13 台，不重複 / Load every page: Taiwan has 13 computers without duplicates
+    const found = [];
+    for (let page = 0, more = true; more; page++) {
+        const result = await get(`/systems/searchResult?keyword=taiwan&page=${page}`);
+        found.push(...[...result.html.matchAll(/href="\/systems\/(\d+)"/g)].map((m) => m[1]));
+        more = result.html.includes("revealed");
+    }
+    assert.equal(found.length, 13);
+    assert.equal(new Set(found).size, 13);
+
+    // 萬用字元、SQL 與 HTML 都只當成文字 / Wildcards, SQL, and HTML are treated as plain text
+    for (const keyword of ["' OR '1'='1", "%%%", "<script>"]) {
+        assert.match((await get(`/systems/searchResult?keyword=${encodeURIComponent(keyword)}`)).html, /No computers match/, keyword);
+    }
+    assert.equal((await get("/systems/1")).status, 404);
+    assert.equal((await get("/systems/abc")).status, 404);
+});
+
+test("line chart breaks at missing lists", () => {
+    const { lineChart, niceMax } = require("../chart");
+    const points = [0, 1, 3].map((index) => ({ index, value: 1, label: "" }));
+    const chart = lineChart(points, { names: ["a", "b", "c", "d"], ticks: [0, 1] });
+    assert.equal(chart.path.replace(/[^ML]/g, ""), "MLM");
+    assert.deepEqual([0.7, 1, 148.6, 500, 501].map(niceMax), [1, 1, 200, 500, 1000]);
+});

@@ -1,0 +1,6 @@
+<h1>Computer history</h1>
+<p class="text-body-secondary">Search by model, manufacturer, site, or country, then open a computer to see how it changed.</p>
+<label class="form-label" for="keyword">Keyword</label>
+<input class="form-control mb-3" type="text" id="keyword" name="keyword" maxlength="100" placeholder="For example, NVIDIA"
+    hx-get="/systems/searchResult" hx-target="#result" hx-trigger="load, keyup delay:400ms">
+<div id="result" aria-live="polite"></div>

@@ -3,3 +3,12 @@
 
 /* 長文字欄位在手機上保留可讀寬度 / Keep long text columns readable on small screens */
 .wide { min-width: 220px; }
+
+/* 折線圖 / Line charts */
+.chart { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--bs-secondary-color); font-size: 13px; }
+.chart .grid { stroke: var(--bs-border-color); }
+.chart path { fill: none; stroke: var(--bs-primary); stroke-width: 2; }
+.chart .dot { fill: var(--bs-primary); stroke: var(--bs-body-bg); stroke-width: 2; }
+.chart .hit { fill: transparent; }
+.chart g:hover .dot { r: 6px; }
