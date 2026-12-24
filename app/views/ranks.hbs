@@ -1,0 +1,9 @@
+<h1>{{title}}</h1>
+<p class="lead">Choose a list and a rank range from 1 to 500.</p>
+<form action="/ranks" hx-get="/ranks" hx-target="#results" hx-trigger="change, submit" hx-push-url="true" hx-sync="this:replace">
+  <label>List <select name="list">{{> options options=lists}}</select></label>
+  <label>Minimum rank <input type="number" name="min" value="{{min}}" min="1" max="500" required></label>
+  <label>Maximum rank <input type="number" name="max" value="{{max}}" min="1" max="500" required></label>
+  <button>Search</button>
+</form>
+<section id="results" aria-live="polite">{{> ranks}}</section>

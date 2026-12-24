@@ -24,4 +24,10 @@ module.exports = [
     description: 'Choose a country and a list to total the cores in each segment.',
     router: require('./routes/cores'),
   },
+  {
+    path: '/ranks',
+    title: 'Search by rank',
+    description: 'Choose a list and find the computers within a rank range.',
+    router: require('./routes/ranks'),
+  },
 ];

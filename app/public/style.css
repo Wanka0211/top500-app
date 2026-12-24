@@ -57,6 +57,9 @@ th { color: var(--muted); font-size: .875rem; white-space: nowrap; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bar-col { width: 40%; vertical-align: middle; }
 .bar { display: block; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--bar); }
+.wide { min-width: 1000px; }
+.wide td { font-size: .9375rem; }
+td small { display: block; color: var(--muted); font-size: .8125rem; }
 .message { margin: 0; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .message.error { border-color: var(--error); color: var(--error); }
 

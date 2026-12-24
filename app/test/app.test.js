@@ -86,3 +86,17 @@ test('requirement 4: total cores by segment for a country and list', async () =>
   assert.match((await get(`/cores?country=${id('New Zealand')}&list=43`)).html, /has no supercomputers/);
   assert.equal((await get('/cores?country=0')).status, 400);
 });
+
+test('requirement 5: computers within a rank range', async () => {
+  const { rows } = await get('/ranks?list=43&min=1&max=3');
+  assert.deepEqual(rows.map((r) => [r[0], r[3], r[5], r[6]]), [
+    ['1', 'China', '13,789,440', '2,198.40'],
+    ['2', 'United States', '11,340,000', '1,809.00'],
+    ['3', 'United States', '9,066,176', '1,353.00'],
+  ]);
+  assert.equal((await get('/ranks?list=60&min=500&max=500')).rows.length, 1);
+  assert.equal((await get('/ranks?min=1&max=500')).rows.length, 500);
+  for (const range of ['min=5&max=4', 'min=0&max=9', 'min=1&max=501', 'min=1.5&max=9', 'min=&max=9', 'min=1%20OR%201=1&max=9']) {
+    assert.equal((await get(`/ranks?${range}`)).status, 400, range);
+  }
+});
