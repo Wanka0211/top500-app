@@ -1,0 +1,12 @@
+<h1 class="h3">Enter your own computer</h1>
+<p>What rank would a computer with this Rmax get on each list?</p>
+<form class="row g-3 mb-3 align-items-end" hx-get="/compete/result" hx-target="#result" hx-trigger="load, submit">
+    <div class="col-8 col-sm-6 col-lg-3">
+        <label class="form-label" for="rmax">Rmax (PFlop/s)</label>
+        <input class="form-control" type="number" id="rmax" name="rmax" value="2" min="0.01" max="100000" step="0.01" required>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-secondary">Compare</button>
+    </div>
+</form>
+<div id="result" aria-live="polite"></div>

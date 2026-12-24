@@ -72,6 +72,9 @@ app.use('/ranks', ranks);
 const systems = require('./routes/systems');
 systems.connection = connection;
 app.use('/systems', systems);
+const compete = require('./routes/compete');
+compete.connection = connection;
+app.use('/compete', compete);
 
 // 找不到頁面 / Page not found
 app.use((req, res) => {

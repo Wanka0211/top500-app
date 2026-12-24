@@ -137,6 +137,23 @@ test("extra feature: computer search with infinite scroll, and history", async (
     assert.equal((await get("/systems/abc")).status, 404);
 });
 
+test("extra feature: rank of your own computer on every list", async () => {
+    const ranks = async (rmax) => (await get(`/compete/result?rmax=${rmax}`)).rows.map((r) => r[1]);
+    const { html, rows } = await get("/compete/result?rmax=2");
+    assert.equal(rows.length, 18);
+    assert.deepEqual(rows.at(-1), ["June 2018", "85", "0.72"]);
+    assert.deepEqual(rows.filter((r) => r[0].endsWith("2023")), [["November 2023", "Not listed", "2.02"], ["June 2023", "460", "1.87"]]);
+    assert.match(html, /last be listed in June 2023, at number 460/);
+    // 畫面顯示的門檻值本身要能進榜 / The entry level shown on the page must be enough to enter
+    assert.equal((await ranks("2.87"))[0], "494");
+    assert.deepEqual(await ranks("3000"), Array(18).fill("1"));
+    assert.deepEqual(await ranks("0.5"), Array(18).fill("Not listed"));
+    for (const rmax of ["", "0", "-1", "abc", "Infinity", "100001", "1%20OR%201=1"]) {
+        assert.equal((await get(`/compete/result?rmax=${rmax}`)).status, 400, rmax);
+    }
+    assert.equal((await get("/compete/result")).status, 400);
+});
+
 test("line chart breaks at missing lists", () => {
     const { lineChart, niceMax } = require("../chart");
     const points = [0, 1, 3].map((index) => ({ index, value: 1, label: "" }));
